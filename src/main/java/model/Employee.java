@@ -13,6 +13,7 @@ public class Employee {
 	private String dob;
 	private String position;
 	private String department;
+	private int department_id;
 	
 	public Employee() {
 		

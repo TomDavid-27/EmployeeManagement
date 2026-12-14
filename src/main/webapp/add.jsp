@@ -1,22 +1,33 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <!DOCTYPE html>
 <html>
 <head>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <meta charset="UTF-8">
 <title>Insert title here</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
 </head>
 <body>
 
 	<form action="EmployeeServlet" method="post">
 
-		 <i class="fa-solid fa-circle-user"></i>
 		Name:<input type="text" name="name" required><br> Date Of
-		Birth:<input type="date" name="dob" max="<%=java.time.LocalDate.now().minusYears(18)%>" required><br>
+		Birth:<input type="date" name="dob"
+			max="<%=java.time.LocalDate.now().minusYears(18)%>" required><br>
 		Position:<input type="text" name="position" required><br>
-		Department:<input type="text" name="department" required><br>
-		<input type="submit" value="Add">
+		Department:<select name="department_id" required>
+			<option value="">== Select Department ==</option>
+			<option value="1">Engineer</option>
+			<option value="2">??Mysterious??</option>
+
+			<c:forEach var="dep" items="${departments}">
+				<option value="${dep.id}">${dep.name}</option>
+			</c:forEach>
+
+		</select> <input type="submit" value="Add">
 
 	</form>
 	<%

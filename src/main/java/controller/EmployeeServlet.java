@@ -2,6 +2,8 @@ package controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -9,7 +11,9 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import model.Department;
 import model.Employee;
+import repository.DepartmentDAO;
 import repository.EmployeeDAO;
 
 /**
@@ -34,6 +38,21 @@ public class EmployeeServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
+		List<Department> departments;
+
+		try {
+			departments = DepartmentDAO.getDepartment();
+			System.out.println("Department count : " + departments.size());
+
+			for (Department dep : departments) {
+				System.out.println(dep.getId() + "-" + dep.getName());
+			}
+			request.setAttribute("departments", departments);
+		} catch (SQLException e) {
+			e.printStackTrace();
+			request.setAttribute("departments", new ArrayList<Department>());
+		}
+		request.getRequestDispatcher("/add.jsp").forward(request, response);
 	}
 
 	/**
@@ -48,37 +67,61 @@ public class EmployeeServlet extends HttpServlet {
 		String name = request.getParameter("name");
 		String dob = request.getParameter("dob");
 		String position = request.getParameter("position");
-		String department = request.getParameter("department");
-
-		Employee emp = new Employee();
-
-		emp.setName(name);
-		emp.setDob(dob);
-		emp.setPosition(position);
-		emp.setDepartment(department);
-
-		EmployeeDAO repo = new EmployeeDAO();
+		String departmentIdValue = request.getParameter("department_id");
 
 		try {
 
-			boolean result = repo.addEmployee(emp);
+			int department_id = Integer.parseInt(departmentIdValue);
 
-			if (result) {
+			List<Department> departments = DepartmentDAO.getDepartment();
 
-				response.sendRedirect(request.getContextPath() + "/listEmployee");
+			String departmentName = null;
 
-			} else {
-
-				request.setAttribute("error", "Employee must be 18 or older.");
-
-				request.getRequestDispatcher("/add.jsp").forward(request, response);
+			for (Department dep : departments) {
+				if (dep.getId() == department_id) {
+					departmentName = dep.getName();
+					break;
+				}
 			}
 
-		} catch (SQLException e) {
+			if (departmentName == null) {
+				request.setAttribute("error", "Invalid department selected.");
+				request.setAttribute("departments", departments);
+				request.getRequestDispatcher("/add.jsp").forward(request, response);
+				return;
+			}
 
+			Employee emp = new Employee();
+
+			emp.setName(name);
+			emp.setDob(dob);
+			emp.setPosition(position);
+			emp.setDepartment(departmentName);
+			emp.setDepartment_id(department_id);
+
+			boolean result = EmployeeDAO.addEmployee(emp);
+
+			if (result) {
+				response.sendRedirect(request.getContextPath() + "/listEmployee");
+				return;
+			}
+
+			request.setAttribute("error", "Employee insertion failed or age requirement not met.");
+
+			request.setAttribute("departments", departments);
+
+		} catch (Exception e) {
 			e.printStackTrace();
 
-			request.getRequestDispatcher("/add.jsp").forward(request, response);
+			request.setAttribute("error", "Something went wrong: " + e.getMessage());
+
+			try {
+				request.setAttribute("departments", DepartmentDAO.getDepartment());
+			} catch (SQLException ex) {
+				ex.printStackTrace();
+			}
 		}
+
+		request.getRequestDispatcher("/add.jsp").forward(request, response);
 	}
 }

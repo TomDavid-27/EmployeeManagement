@@ -19,7 +19,7 @@ public class EmployeeDAO {
 			return false;
 		}
 
-		String sql = "insert into employee (name,dob,position,department) values(?,?,?,?)";
+		String sql = "insert into employee (name,dob,position,department_id) values(?,?,?,?)";
 
 		Connection con = DBConnection.myConnection();
 		PreparedStatement ps = con.prepareStatement(sql);
@@ -27,7 +27,7 @@ public class EmployeeDAO {
 		ps.setString(1, employee.getName());
 		ps.setString(2, employee.getDob());
 		ps.setString(3, employee.getPosition());
-		ps.setString(4, employee.getDepartment());
+		ps.setInt(4, employee.getDepartment_id());
 
 		int row = ps.executeUpdate();
 
@@ -40,7 +40,9 @@ public class EmployeeDAO {
 
 	public List<Employee> getEmployee() throws SQLException, ClassNotFoundException {
 		List<Employee> employee = new ArrayList<Employee>();
-		String sql = " select * from employee";
+
+		String sql = "SELECT e.id, e.name, e.dob, e.position, " + "e.department_id, d.name AS department "
+				+ "FROM employee e " + "LEFT JOIN department d " + "ON e.department_id = d.id";
 
 		Connection con = DBConnection.myConnection();
 		PreparedStatement ps = con.prepareStatement(sql);
@@ -52,7 +54,8 @@ public class EmployeeDAO {
 			emp.setName(rs.getString("name"));
 			emp.setDob(rs.getString("dob"));
 			emp.setPosition(rs.getString("position"));
-			emp.setDepartment(rs.getString("department"));
+			emp.setDepartment_id(rs.getInt("department_id"));
+			 emp.setDepartment(rs.getString("department"));
 
 			employee.add(emp);
 		}
