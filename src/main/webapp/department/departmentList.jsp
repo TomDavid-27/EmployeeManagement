@@ -26,9 +26,9 @@ th, td {
 			<th>Description</th>
 
 		</tr>
-		<c:forEach var="dep" items="${departments}">
+		<c:forEach var="dep" items="${departments}" varStatus="status">
 			<tr>
-				<td>${dep.id}</td>
+				<td>${status.count}</td>
 				<td>${dep.name}</td>
 				<td>${dep.description}</td>
 
